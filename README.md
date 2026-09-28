@@ -9,7 +9,7 @@ Replace with a description of *what* your program does (not *how* it works)
 
 ## Developer
 
-Replace with your name
+Truman Beaudoin
 
 ## Example
 
