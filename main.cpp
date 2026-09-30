@@ -44,22 +44,22 @@ int main()
     cout << "\nDifference Score: " << difference << endl;
 
     // Accessibility Rating
-    if (difference > 300)
+    if (difference > 500) //500 -> 765
     {
         cout << "Accessibility Rating: Good" << endl;
     }
-    else if (difference > 100)
+    else if (difference > 250) //250 -> 499
     {
         cout << "Accessibility Rating: Moderate" << endl;
     }
     else
     {
-        cout << "Accessibility Rating: Poor" << endl;
+        cout << "Accessibility Rating: Poor" << endl; //0 - 249
     }
 
     // Red-Green Color Blindness Check
-    if ((r1 > g1 && r2 < g2) ||
-        (r1 < g1 && r2 > g2))
+    if ((r1 > g1 && r2 < g2) || //color 1 has more red than green and color 2 has more green than red
+        (r1 < g1 && r2 > g2))   //color 1 has more green than red and color 2 has more red than green
     {
         cout << "\nWarning!" << endl;
         cout << "This appears to be a red-green color combination." << endl;
