@@ -1,70 +1,246 @@
 #include <iostream>
+#include <vector>
+#include <fstream>
+
 using namespace std;
+
+const int POOR_THRESHOLD = 150;
+const int MODERATE_THRESHOLD = 350;
+
+// Function Prototypes
+int calculateColorDifference(
+    int colorOneRed,
+    int colorOneGreen,
+    int colorOneBlue,
+    int colorTwoRed,
+    int colorTwoGreen,
+    int colorTwoBlue
+);
+
+void checkRedGreenColorBlindness(
+    int colorOneRed,
+    int colorOneGreen,
+    int colorTwoRed,
+    int colorTwoGreen,
+    int differenceScore,
+    bool &warningFound
+);
 
 int main()
 {
-    int r1, g1, b1;
-    int r2, g2, b2;
+    //stores every difference score
+    vector<int> differenceScores;
 
-    int redDiff;
-    int greenDiff;
-    int blueDiff;
-    int difference;
-
-    cout << "Enter RGB values for Color 1: ";
-    cin >> r1 >> g1 >> b1;
-
-    cout << "Enter RGB values for Color 2: ";
-    cin >> r2 >> g2 >> b2;
-
-    // Red difference
-    redDiff = r1 - r2;
-    if (redDiff < 0)
+    //stores rating names
+    string accessibilityRatings[3] =
     {
-        redDiff = redDiff * -1;
+        "Poor",
+        "Moderate",
+        "Good"
+    };
+
+    ofstream resultsFile("results.txt");    //saves results to a text file
+
+    char userChoice = 'y';
+
+    while(userChoice == 'y' || userChoice == 'Y')   //allows user to compare multiple color pairs
+    {
+        int colorOneRed;
+        int colorOneGreen;
+        int colorOneBlue;
+
+        int colorTwoRed;
+        int colorTwoGreen;
+        int colorTwoBlue;
+
+        int differenceScore;
+        bool warningFound = false;
+
+        cout << "\nEnter RGB values for Color 1: ";
+        cin >>
+            colorOneRed >>
+            colorOneGreen >>
+            colorOneBlue;
+
+        cout << "Enter RGB values for Color 2: ";
+        cin >>
+            colorTwoRed >>
+            colorTwoGreen >>
+            colorTwoBlue;
+
+        differenceScore =
+            calculateColorDifference(
+                colorOneRed,
+                colorOneGreen,
+                colorOneBlue,
+                colorTwoRed,
+                colorTwoGreen,
+                colorTwoBlue
+            );
+
+        differenceScores.push_back(differenceScore);
+
+        cout << "\nDifference Score: "
+             << differenceScore
+             << endl;
+
+        resultsFile
+            << "Difference Score: "
+            << differenceScore
+            << endl;
+
+        if(differenceScore < POOR_THRESHOLD)
+        {
+            cout << "Accessibility Rating: "
+                 << accessibilityRatings[0]
+                 << endl;
+
+            resultsFile
+                << "Accessibility Rating: "
+                << accessibilityRatings[0]
+                << endl;
+        }
+        else if(differenceScore < MODERATE_THRESHOLD)
+        {
+            cout << "Accessibility Rating: "
+                 << accessibilityRatings[1]
+                 << endl;
+
+            resultsFile
+                << "Accessibility Rating: "
+                << accessibilityRatings[1]
+                << endl;
+        }
+        else
+        {
+            cout << "Accessibility Rating: "
+                 << accessibilityRatings[2]
+                 << endl;
+
+            resultsFile
+                << "Accessibility Rating: "
+                << accessibilityRatings[2]
+                << endl;
+        }
+
+        checkRedGreenColorBlindness(
+            colorOneRed,
+            colorOneGreen,
+            colorTwoRed,
+            colorTwoGreen,
+            differenceScore,
+            warningFound
+        );
+
+        if(warningFound)
+        {
+            cout
+                << "Warning: These colors may be difficult "
+                << "for people with red-green color blindness "
+                << "to distinguish."
+                << endl;
+
+            resultsFile
+                << "Warning: Possible red-green color blindness issue."
+                << endl;
+        }
+
+        resultsFile << endl;
+
+        cout << "\nCompare another pair of colors? (y/n): ";
+        cin >> userChoice;
     }
 
-    // Green difference
-    greenDiff = g1 - g2;
-    if (greenDiff < 0)
+    cout << "\nComparison History" << endl;
+
+    for(int index = 0;
+        index < differenceScores.size();
+        index++)
     {
-        greenDiff = greenDiff * -1;
+        cout
+            << "Comparison "
+            << index + 1
+            << ": "
+            << differenceScores[index]
+            << endl;
     }
 
-    // Blue difference
-    blueDiff = b1 - b2;
-    if (blueDiff < 0)
-    {
-        blueDiff = blueDiff * -1;
-    }
+    resultsFile.close();
 
-    // Total difference
-    difference = redDiff + greenDiff + blueDiff;
-    // The smaller means that they look similar, larger number means they are very different
-    cout << "\nDifference Score: " << difference << endl;
-
-    // Accessibility Rating
-    if (difference > 500) //500 -> 765
-    {
-        cout << "Accessibility Rating: Good" << endl;
-    }
-    else if (difference > 250) //250 -> 499
-    {
-        cout << "Accessibility Rating: Moderate" << endl;
-    }
-    else
-    {
-        cout << "Accessibility Rating: Poor" << endl; //0 - 249
-    }
-
-    // Red-Green Color Blindness Check
-    if ((r1 > g1 && r2 < g2) || //color 1 has more red than green and color 2 has more green than red
-        (r1 < g1 && r2 > g2))   //color 1 has more green than red and color 2 has more red than green
-    {
-        cout << "\nWarning!" << endl;
-        cout << "This appears to be a red-green color combination." << endl;
-        cout << "People with red-green color blindness may have difficulty distinguishing these colors." << endl;
-    }
+    cout << "\nResults saved to results.txt"
+         << endl;
 
     return 0;
+}
+
+int calculateColorDifference(
+    int colorOneRed,
+    int colorOneGreen,
+    int colorOneBlue,
+    int colorTwoRed,
+    int colorTwoGreen,
+    int colorTwoBlue
+)
+{
+    int redDifference;
+    int greenDifference;
+    int blueDifference;
+
+    redDifference =
+        colorOneRed - colorTwoRed;
+
+    if(redDifference < 0)
+    {
+        redDifference =
+            redDifference * -1;
+    }
+
+    greenDifference =
+        colorOneGreen - colorTwoGreen;
+
+    if(greenDifference < 0)
+    {
+        greenDifference =
+            greenDifference * -1;
+    }
+
+    blueDifference =
+        colorOneBlue - colorTwoBlue;
+
+    if(blueDifference < 0)
+    {
+        blueDifference =
+            blueDifference * -1;
+    }
+
+    return
+        redDifference +
+        greenDifference +
+        blueDifference;
+}
+
+void checkRedGreenColorBlindness(
+    int colorOneRed,
+    int colorOneGreen,
+    int colorTwoRed,
+    int colorTwoGreen,
+    int differenceScore,
+    bool &warningFound
+){
+    if(
+        (
+            (colorOneRed > colorOneGreen && colorTwoRed < colorTwoGreen)
+
+            ||
+
+            (colorOneRed < colorOneGreen && colorTwoRed > colorTwoGreen)
+        )
+
+        &&
+
+        differenceScore < 550
+      )
+    {
+        warningFound = true;
+    }
 }
