@@ -36,23 +36,39 @@ g++ --std=c++11 *.cpp -o cvp
 Here is an example of the program running:
 
 ```
-Color 1 Enter Red value: 255 Enter Green value: 0 Enter Blue value: 0
+Color 1
+Enter Red value: 255
+Enter Green value: 0
+Enter Blue value: 0
 
-Color 2 Enter Red value: 0 Enter Green value: 255 Enter Blue value: 0
+Color 2
+Enter Red value: 0
+Enter Green value:
+255 Enter Blue value: 0
 
-Difference Score: 510 Accessibility Rating: Good
+Difference Score: 510
+Accessibility Rating: Good
 
 Compare another pair of colors? (y/n): y
 
-Color 1 Enter Red value: 255 Enter Green value: 255 Enter Blue value: 255
+Color 1
+Enter Red value: 255
+Enter Green value: 255
+Enter Blue value: 255
 
-Color 2 Enter Red value: 240 Enter Green value: 240 Enter Blue value: 240
+Color 2
+Enter Red value: 240
+Enter Green value: 240
+Enter Blue value: 240
 
-Difference Score: 45 Accessibility Rating: Poor
+Difference Score: 45
+Accessibility Rating: Poor
 
 Compare another pair of colors? (y/n): n
 
-Comparisn History Comparison 1: 510 Comparson 2: 45
+Comparisn History
+Comparison 1: 510
+Comparson 2: 45
 
 Results saved to result*.txt
 ```
