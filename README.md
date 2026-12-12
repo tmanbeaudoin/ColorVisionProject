@@ -29,7 +29,7 @@ Truman Beaudoin
 To run the program, give the following commands:
 
 ```
-g++ --std=c++11 *.cpp -o cvp
+g++ --std=c++11 .cpp -o cvp
 ./cvp
 ```
 
