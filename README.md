@@ -70,5 +70,5 @@ Comparisn History
 Comparison 1: 510
 Comparson 2: 45
 
-Results saved to result*.txt
+Results saved to result.txt
 ```
