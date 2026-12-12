@@ -1,37 +1,23 @@
 #include <iostream>
 #include <vector>
 #include <fstream>
+#include <string>
+#include <sstream>
+#include "ColorComparison.h"
 
 using namespace std;
 
 const int POOR_THRESHOLD = 150;
 const int MODERATE_THRESHOLD = 350;
 
-// Function Prototypes
-int calculateColorDifference(
-    int colorOneRed,
-    int colorOneGreen,
-    int colorOneBlue,
-    int colorTwoRed,
-    int colorTwoGreen,
-    int colorTwoBlue
-);
-
-void checkRedGreenColorBlindness(
-    int colorOneRed,
-    int colorOneGreen,
-    int colorTwoRed,
-    int colorTwoGreen,
-    int differenceScore,
-    bool &warningFound
-);
+// Function prototype
+int getRGBValue();
 
 int main()
 {
-    //stores every difference score
     vector<int> differenceScores;
 
-    //stores rating names
+    // Stores the accessibility rating names
     string accessibilityRatings[3] =
     {
         "Poor",
@@ -39,11 +25,19 @@ int main()
         "Good"
     };
 
-    ofstream resultsFile("results.txt");    //saves results to a text file
+    // Opens the file to save results
+    ofstream resultsFile("results.txt");
+
+    if (!resultsFile)
+    {
+        cout << "Error opening results.txt" << endl;
+        return 1;
+    }
 
     char userChoice = 'y';
 
-    while(userChoice == 'y' || userChoice == 'Y')   //allows user to compare multiple color pairs
+    // Allows the user to compare multiple color pairs
+    while (userChoice == 'y' || userChoice == 'Y')
     {
         int colorOneRed;
         int colorOneGreen;
@@ -53,96 +47,96 @@ int main()
         int colorTwoGreen;
         int colorTwoBlue;
 
-        int differenceScore;
-        bool warningFound = false;
+        // Gets valid RGB values for Color 1
+        cout << "\nColor 1" << endl;
 
-        cout << "\nEnter RGB values for Color 1: ";
-        cin >>
-            colorOneRed >>
-            colorOneGreen >>
-            colorOneBlue;
+        cout << "Enter Red value: ";
+        colorOneRed = getRGBValue();
 
-        cout << "Enter RGB values for Color 2: ";
-        cin >>
-            colorTwoRed >>
-            colorTwoGreen >>
-            colorTwoBlue;
+        cout << "Enter Green value: ";
+        colorOneGreen = getRGBValue();
 
-        differenceScore =
-            calculateColorDifference(
-                colorOneRed,
-                colorOneGreen,
-                colorOneBlue,
-                colorTwoRed,
-                colorTwoGreen,
-                colorTwoBlue
-            );
+        cout << "Enter Blue value: ";
+        colorOneBlue = getRGBValue();
 
+        // Gets valid RGB values for Color 2
+        cout << "\nColor 2" << endl;
+
+        cout << "Enter Red value: ";
+        colorTwoRed = getRGBValue();
+
+        cout << "Enter Green value: ";
+        colorTwoGreen = getRGBValue();
+
+        cout << "Enter Blue value: ";
+        colorTwoBlue = getRGBValue();
+
+        // Creates ColorComparison object
+        ColorComparison comparison(
+            colorOneRed,
+            colorOneGreen,
+            colorOneBlue,
+            colorTwoRed,
+            colorTwoGreen,
+            colorTwoBlue
+        );
+
+        // Calculates the difference score
+        int differenceScore = comparison.calculateDifference();
+
+        // Saves the score in the vector
         differenceScores.push_back(differenceScore);
 
         cout << "\nDifference Score: "
-             << differenceScore
-             << endl;
+             << differenceScore << endl;
 
-        resultsFile
-            << "Difference Score: "
-            << differenceScore
-            << endl;
+        resultsFile << "Difference Score: "
+                    << differenceScore << endl;
 
-        if(differenceScore < POOR_THRESHOLD)
+        // Determines the accessibility rating
+        if (differenceScore < POOR_THRESHOLD)
         {
             cout << "Accessibility Rating: "
-                 << accessibilityRatings[0]
-                 << endl;
+                 << accessibilityRatings[0] << endl;
 
-            resultsFile
-                << "Accessibility Rating: "
-                << accessibilityRatings[0]
-                << endl;
+            resultsFile << "Accessibility Rating: "
+                        << accessibilityRatings[0] << endl;
         }
-        else if(differenceScore < MODERATE_THRESHOLD)
+        else if (differenceScore < MODERATE_THRESHOLD)
         {
             cout << "Accessibility Rating: "
-                 << accessibilityRatings[1]
-                 << endl;
+                 << accessibilityRatings[1] << endl;
 
-            resultsFile
-                << "Accessibility Rating: "
-                << accessibilityRatings[1]
-                << endl;
+            resultsFile << "Accessibility Rating: "
+                        << accessibilityRatings[1] << endl;
         }
         else
         {
             cout << "Accessibility Rating: "
-                 << accessibilityRatings[2]
-                 << endl;
+                 << accessibilityRatings[2] << endl;
 
-            resultsFile
-                << "Accessibility Rating: "
-                << accessibilityRatings[2]
-                << endl;
+            resultsFile << "Accessibility Rating: "
+                        << accessibilityRatings[2] << endl;
         }
 
-        checkRedGreenColorBlindness(
-            colorOneRed,
-            colorOneGreen,
-            colorTwoRed,
-            colorTwoGreen,
-            differenceScore,
-            warningFound
-        );
-
-        if(warningFound)
+        // Checks for red-green color blindness concerns
+        if (comparison.checkRedGreen())
         {
-            cout
-                << "Warning: These colors may be difficult "
-                << "for people with red-green color blindness "
-                << "to distinguish."
-                << endl;
+            cout << "Warning: Possible red-green color blindness issue."
+                 << endl;
 
-            resultsFile
-                << "Warning: Possible red-green color blindness issue."
-                << endl;
+            resultsFile << "Warning: Possible red-green issue."
+                        << endl;
+        }
+
+        // Checks for blue-yellow color blindness concerns
+        if (comparison.checkBlueYellow())
+        {
+            cout << "Warning: Possible blue-yellow color blindness issue."
+                 << endl;
+
+            resultsFile << "Warning: Possible blue-yellow issue."
+                        << endl;
         }
 
         resultsFile << endl;
@@ -151,96 +145,51 @@ int main()
         cin >> userChoice;
     }
 
+    // Displays all previous comparison scores
     cout << "\nComparison History" << endl;
 
-    for(int index = 0;
-        index < differenceScores.size();
-        index++)
+    for (int index = 0;
+         index < static_cast<int>(differenceScores.size());
+         index++)
     {
-        cout
-            << "Comparison "
-            << index + 1
-            << ": "
-            << differenceScores[index]
-            << endl;
+        cout << "Comparison "
+             << index + 1
+             << ": "
+             << differenceScores[index]
+             << endl;
     }
 
     resultsFile.close();
 
-    cout << "\nResults saved to results.txt"
-         << endl;
+    cout << "\nResults saved to results.txt" << endl;
 
     return 0;
 }
 
-int calculateColorDifference(
-    int colorOneRed,
-    int colorOneGreen,
-    int colorOneBlue,
-    int colorTwoRed,
-    int colorTwoGreen,
-    int colorTwoBlue
-)
+// Makes sure the user enters a whole number between 0 and 255
+int getRGBValue()
 {
-    int redDifference;
-    int greenDifference;
-    int blueDifference;
+    string input;
+    int value;
+    char extra;
 
-    redDifference =
-        colorOneRed - colorTwoRed;
-
-    if(redDifference < 0)
+    while (true)
     {
-        redDifference =
-            redDifference * -1;
-    }
+        cin >> input;
 
-    greenDifference =
-        colorOneGreen - colorTwoGreen;
+        // Try converting the input into a number
+        stringstream inputStream(input);
 
-    if(greenDifference < 0)
-    {
-        greenDifference =
-            greenDifference * -1;
-    }
+        if (inputStream >> value)
+        {
+            // Reject decimals and other extra characters
+            if (!(inputStream >> extra) &&
+                value >= 0 && value <= 255)
+            {
+                return value;
+            }
+        }
 
-    blueDifference =
-        colorOneBlue - colorTwoBlue;
-
-    if(blueDifference < 0)
-    {
-        blueDifference =
-            blueDifference * -1;
-    }
-
-    return
-        redDifference +
-        greenDifference +
-        blueDifference;
-}
-
-void checkRedGreenColorBlindness(
-    int colorOneRed,
-    int colorOneGreen,
-    int colorTwoRed,
-    int colorTwoGreen,
-    int differenceScore,
-    bool &warningFound
-){
-    if(
-        (
-            (colorOneRed > colorOneGreen && colorTwoRed < colorTwoGreen)
-
-            ||
-
-            (colorOneRed < colorOneGreen && colorTwoRed > colorTwoGreen)
-        )
-
-        &&
-
-        differenceScore < 550
-      )
-    {
-        warningFound = true;
+        cout << "Invalid input. Enter a whole number from 0 to 255: ";
     }
 }
